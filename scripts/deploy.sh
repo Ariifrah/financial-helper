@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # One-command deploy, following the Lab 4 order: registry first -> push image -> full apply.
-# Usage: PROJECT_ID=my-proj ./scripts/deploy.sh      (needs: gcloud, docker, terraform; terraform.tfvars filled in)
+# Usage: PROJECT_ID=ieor4577 ./scripts/deploy.sh      (needs: gcloud, docker, terraform; terraform.tfvars filled in)
 set -euo pipefail
 
-: "${PROJECT_ID:?Set PROJECT_ID}"
+PROJECT_ID="${PROJECT_ID:-ieor4577}"
 REGION="${REGION:-us-central1}"
 TAG="${TAG:-v1}"
 NAME="${NAME:-fin-helper}"

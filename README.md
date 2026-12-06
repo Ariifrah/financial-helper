@@ -65,7 +65,7 @@ curl localhost:8080/healthz
 ```bash
 cp terraform/terraform.tfvars.example terraform/terraform.tfvars   # set project_id
 gcloud auth login && gcloud auth application-default login
-PROJECT_ID=your-project ./scripts/deploy.sh
+PROJECT_ID=ieor4577 ./scripts/deploy.sh
 ```
 
 The script follows the Lab 4 order: create registry and secret, add the key to Secret Manager (never to Terraform), build and push the image for `linux/amd64`, then apply. The final output is the public URL.
