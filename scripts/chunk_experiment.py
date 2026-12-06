@@ -12,7 +12,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import Settings  # noqa: E402
 from app.main import build_store  # noqa: E402
-from app.rag import load_chunks  # noqa: E402
 
 # (question, phrase that must appear in a correct chunk)
 EVAL = [
@@ -45,5 +44,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("USE_LOCAL_EMBEDDINGS", "")
     main()
