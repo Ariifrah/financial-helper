@@ -1,31 +1,11 @@
-# FinLit Helper
+# AI Financial Literacy Helper
 
 An AI personal-finance helper with two parts:
 
-- **Ask**: a RAG chatbot. Your question is matched against a small corpus of finance articles (FAISS vector search), and an LLM writes a short answer that cites its sources. It refuses to give "buy this stock" advice.
+- **Ask**: a RAG chatbot. Your question is matched against a small corpus of finance articles (FAISS vector search), and an LLM writes a short answer that cites its sources. It refuses to give "buy this stock" advice as it isn't a financial advisor.
 - **Simulate**: paper investing. Choose a starting amount, a monthly contribution, a number of years and an asset mix. A Monte Carlo simulation (2,000 market paths) shows a typical outcome and a range for weak and strong markets, in nominal and inflation-adjusted dollars.
 
-> Educational tool only. Not financial advice, and simulation results are assumption-based illustrations, not predictions.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  U[Browser: Ask / Simulate tabs] -->|/api/chat| API[FastAPI container]
-  U -->|/api/simulate| API
-  API --> G[Guardrails + rate limit + cache]
-  G --> R[FAISS index<br/>51 chunks]
-  R --> L[Remote LLM API]
-  API --> S[Simulator: NumPy Monte Carlo]
-  S --> E[Explainer: LLM or template]
-  subgraph GCP
-    AR[Artifact Registry] --> CR[Cloud Run or VM]
-    SM[Secret Manager] --> CR
-  end
-  CR --- API
-```
-
-Design rule: **the LLM never does the math.** All numbers come from `app/simulator.py`; the LLM only explains them.
+**the LLM never does the math.** All numbers come from `app/simulator.py`; the LLM only explains them.
 
 ## Simulator assumptions
 
@@ -38,19 +18,8 @@ Design rule: **the LLM never does the math.** All numbers come from `app/simulat
 | Gold | 7.4% | 21.5% | Damodaran 1928-2025 |
 | Crypto | 12% | 70% | illustrative assumption |
 
-Averages are arithmetic means of annual returns. The S&P 500's compound (geometric) return over the same period is about 10.0%. Correlations come from the same annual series. Inflation is 3%, about the long-run US average. Source: [Damodaran, Historical Returns on Stocks, Bonds and Bills](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html) (January 2026 update).
-
-## Run locally
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
-pytest -q                                  # 39 tests, no network or API key needed
-uvicorn app.main:app --port 8080           # open http://localhost:8080
-```
-
-With no `LLM_API_KEY` the app still works: answers are extracted passages and simulation explanations come from a template.
-To use the LLM: `export LLM_API_KEY=...` (see `.env.example`). Avoid spending embedding tokens with `USE_LOCAL_EMBEDDINGS=1`.
+Averages are arithmetic means of annual returns. The S&P 500's compound (geometric) return over the same period is about 10.0%. Correlations come from the same annual series. Inflation is 3%, about the long-run US average. 
+Source: [Damodaran, Historical Returns on Stocks, Bonds and Bills (https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html) (January 2026 update).
 
 ## Docker
 
@@ -67,12 +36,6 @@ cp terraform/terraform.tfvars.example terraform/terraform.tfvars   # set project
 gcloud auth login && gcloud auth application-default login
 PROJECT_ID=ieor4577 ./scripts/deploy.sh
 ```
-
-The script follows the Lab 4 order: create registry and secret, add the key to Secret Manager (never to Terraform), build and push the image for `linux/amd64`, then apply. The final output is the public URL.
-
-- `deploy_target = "cloud_run"` (default): managed, HTTPS, scales to zero.
-- `deploy_target = "vm"`: Lab 4 style CPU VM that installs Docker and runs the container. If your org blocks public IPs, set `enable_public_ip = false` and use the printed `iap_tunnel_command`.
-- Cleanup (do this after grading): `cd terraform && terraform destroy`.
 
 ## API
 
@@ -108,7 +71,7 @@ The script follows the Lab 4 order: create registry and secret, add the key to S
 
 ## Known limitations
 
-- The corpus is three Wikipedia articles. Add Investor.gov, CFPB and IRS material for better coverage.
+- The corpus is three Wikipedia articles.
 - Simulator assumptions are historical US averages (1928-2025), not forecasts. Each year is drawn independently, so streaks (like the 1970s) and changing interest-rate regimes aren't modelled. Gold was price-fixed before 1971, which flattens its early history. Crypto is an assumption, not data.
 - The guardrail is a regex heuristic plus a system prompt, not a complete safety system.
 - Rate limit and cache are in memory (per container).
