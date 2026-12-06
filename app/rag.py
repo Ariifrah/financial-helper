@@ -10,12 +10,6 @@ import numpy as np
 
 from .embeddings import Embedder
 
-try:
-    import faiss  # type: ignore
-except ImportError:  # pragma: no cover - numpy fallback keeps the app usable
-    faiss = None
-
-
 @dataclass(frozen=True)
 class Chunk:
     id: int
