@@ -10,7 +10,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from .assumptions import ASSET_ORDER, ASSETS, CORR, DEFAULT_INFLATION, DISCLAIMER
+from .assumptions import (ASSET_ORDER, ASSETS, CORR, DAMODARAN_URL, DATA_PERIOD, DEFAULT_INFLATION, DISCLAIMER,
+                          INFLATION_SOURCE)
 from .config import Settings
 from .embeddings import HashingEmbedder, OpenAIEmbedder
 from .explain import explain
@@ -84,6 +85,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     @app.get("/api/assumptions")
     def assumptions():
         return {"assets": [{"key": k, **ASSETS[k]} for k in ASSET_ORDER], "inflation": DEFAULT_INFLATION,
+                "inflation_source": INFLATION_SOURCE, "data_period": list(DATA_PERIOD), "data_url": DAMODARAN_URL,
                 "correlation": CORR.round(2).tolist(), "disclaimer": DISCLAIMER}
 
     @app.post("/api/chat")

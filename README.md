@@ -27,12 +27,25 @@ flowchart LR
 
 Design rule: **the LLM never does the math.** All numbers come from `app/simulator.py`; the LLM only explains them.
 
+## Simulator assumptions
+
+| Asset | Average yearly return | Volatility | Source |
+|---|---|---|---|
+| Stocks (S&P 500) | 11.9% | 19.4% | Damodaran 1928-2025 |
+| Bonds (10-year Treasury) | 4.8% | 7.9% | Damodaran 1928-2025 |
+| Cash (3-month T-bills) | 3.4% | 3.0% | Damodaran 1928-2025 |
+| Real estate (US home prices) | 4.4% | 6.2% | Damodaran 1928-2025 |
+| Gold | 7.4% | 21.5% | Damodaran 1928-2025 |
+| Crypto | 12% | 70% | illustrative assumption |
+
+Averages are arithmetic means of annual returns. The S&P 500's compound (geometric) return over the same period is about 10.0%. Correlations come from the same annual series. Inflation is 3%, about the long-run US average. Source: [Damodaran, Historical Returns on Stocks, Bonds and Bills](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html) (January 2026 update).
+
 ## Run locally
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
-pytest -q                                  # 37 tests, no network or API key needed
+pytest -q                                  # 39 tests, no network or API key needed
 uvicorn app.main:app --port 8080           # open http://localhost:8080
 ```
 
@@ -82,12 +95,13 @@ The script follows the Lab 4 order: create registry and secret, add the key to S
 | `app/guardrails.py` | refuses personalised buy/sell requests |
 | `app/llm.py` | OpenAI-compatible chat client |
 | `app/simulator.py` | future value and Monte Carlo maths |
-| `app/assumptions.py` | returns, volatility, correlations (**placeholders, add citations**) |
+| `app/assumptions.py` | returns, volatility and correlations computed from `data/market/` at startup |
+| `data/market/damodaran_returns_1928_2025.csv` | US annual returns 1928-2025 (Damodaran, NYU Stern) |
 | `app/explain.py` | plain-English summary of simulation results |
 | `app/limits.py` | rate limiter and LRU cache |
 | `app/static/index.html` | the two-tab UI |
 | `data/docs/` | corpus (Wikipedia, CC BY-SA) + `sources.json`; see `data/ATTRIBUTION.md` |
-| `tests/` | 37 tests (simulator maths, RAG, guardrails, API) |
+| `tests/` | 39 tests (simulator maths, assumptions, RAG, guardrails, API) |
 | `terraform/` | registry, secret, service account, Cloud Run or VM |
 | `scripts/` | `deploy.sh`, `chunk_experiment.py`, `prepare_corpus.py` |
 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | tests, Docker build, `terraform validate` |
@@ -95,6 +109,6 @@ The script follows the Lab 4 order: create registry and secret, add the key to S
 ## Known limitations
 
 - The corpus is three Wikipedia articles. Add Investor.gov, CFPB and IRS material for better coverage.
-- Asset assumptions are illustrative placeholders. Replace them with cited values before presenting.
+- Simulator assumptions are historical US averages (1928-2025), not forecasts. Each year is drawn independently, so streaks (like the 1970s) and changing interest-rate regimes aren't modelled. Gold was price-fixed before 1971, which flattens its early history. Crypto is an assumption, not data.
 - The guardrail is a regex heuristic plus a system prompt, not a complete safety system.
 - Rate limit and cache are in memory (per container).

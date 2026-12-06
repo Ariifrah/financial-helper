@@ -229,10 +229,14 @@ async function renderResults(d) {
   try {
     const a = await (await fetch("/api/assumptions")).json();
     const t = document.createElement("table"); const hr = t.insertRow();
-    ["Asset", "Expected return", "Volatility"].forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
-    a.assets.forEach((x) => { const r = t.insertRow(); [x.label, pct(x.expected_return), pct(x.volatility)].forEach((v) => r.insertCell().textContent = v); });
+    ["Asset", "Average yearly return", "Volatility (std. dev.)"].forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+    const pct1 = (n) => (n * 100).toFixed(1) + "%";
+    a.assets.forEach((x) => { const r = t.insertRow(); [x.label, pct1(x.expected_return), pct1(x.volatility)].forEach((v) => r.insertCell().textContent = v); });
     det.appendChild(t);
-    const p = document.createElement("p"); p.className = "lede"; p.textContent = "Inflation " + (a.inflation * 100).toFixed(1) + "% a year. Returns are yearly averages; the simulation rebalances monthly and runs " + d.inputs.n_paths.toLocaleString() + " random market paths."; det.appendChild(p);
+    const p = document.createElement("p"); p.className = "lede";
+    p.append("Stocks, bonds, cash, real estate and gold use US annual returns from " + a.data_period[0] + " to " + a.data_period[1] + " (");
+    const link = document.createElement("a"); link.href = a.data_url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "Damodaran, NYU Stern"; p.append(link);
+    p.append("). Crypto has no long history, so its row is an assumption. Inflation is " + (a.inflation * 100).toFixed(1) + "% a year, about the long-run US average. The simulation rebalances monthly and runs " + d.inputs.n_paths.toLocaleString() + " random market paths."); det.appendChild(p);
   } catch (_) {}
   box.appendChild(det);
 }
