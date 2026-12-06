@@ -79,6 +79,7 @@ resource "google_compute_instance" "app" {
     image      = local.image
     secret_id  = google_secret_manager_secret.llm_key.secret_id
     llm_model  = var.llm_model
+    llm_base   = var.llm_base_url
   })
 
   depends_on = [

@@ -62,3 +62,9 @@ variable "llm_model" {
   type    = string
   default = "gpt-4o-mini"
 }
+
+variable "llm_base_url" {
+  description = "OpenAI-compatible API base URL (change it if your course key is for another provider)"
+  type        = string
+  default     = "https://api.openai.com/v1"
+}

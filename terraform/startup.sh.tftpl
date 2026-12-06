@@ -13,4 +13,4 @@ LLM_API_KEY="$(gcloud secrets versions access latest --secret=${secret_id} --pro
 docker pull ${image}
 docker rm -f app 2>/dev/null || true
 docker run -d --name app --restart unless-stopped -p 8080:8080 \
-  -e LLM_API_KEY="$LLM_API_KEY" -e LLM_MODEL=${llm_model} ${image}
+  -e LLM_API_KEY="$LLM_API_KEY" -e LLM_MODEL=${llm_model} -e LLM_BASE_URL=${llm_base} ${image}

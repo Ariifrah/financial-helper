@@ -32,6 +32,11 @@ resource "google_cloud_run_v2_service" "app" {
       }
 
       env {
+        name  = "LLM_BASE_URL"
+        value = var.llm_base_url
+      }
+
+      env {
         name = "LLM_API_KEY"
         value_source {
           secret_key_ref {
