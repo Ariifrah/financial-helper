@@ -1,0 +1,9 @@
+# Optional: shared remote state so teammates don't each have their own terraform.tfstate.
+# 1) gcloud storage buckets create gs://YOUR_PROJECT_ID-tfstate --location=us-central1
+# 2) rename this file to backend.tf, fill in the bucket, run `terraform init -migrate-state`
+terraform {
+  backend "gcs" {
+    bucket = "YOUR_PROJECT_ID-tfstate"
+    prefix = "fin-helper"
+  }
+}

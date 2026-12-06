@@ -1,0 +1,8 @@
+# cp terraform.tfvars.example terraform.tfvars  (terraform.tfvars is git-ignored)
+project_id    = "YOUR_GCP_PROJECT_ID"
+region        = "us-central1"
+zone          = "us-central1-a"
+deploy_target = "cloud_run" # or "vm"
+image_tag     = "v1"
+# allow_unauthenticated = true   # set false if your org blocks public Cloud Run
+# enable_public_ip      = false  # VM only: use the IAP tunnel instead

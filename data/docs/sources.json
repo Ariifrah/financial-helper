@@ -1,0 +1,17 @@
+{
+  "personal_finance.txt": {
+    "title": "Personal finance (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Personal_finance",
+    "license": "CC BY-SA 4.0"
+  },
+  "investment_strategy.txt": {
+    "title": "Investment strategy (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Investment_strategy",
+    "license": "CC BY-SA 4.0"
+  },
+  "investment.txt": {
+    "title": "Investment (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Investment",
+    "license": "CC BY-SA 4.0"
+  }
+}

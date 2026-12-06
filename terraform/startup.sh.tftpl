@@ -1,0 +1,16 @@
+#!/bin/bash
+# Runs as root on first boot. (No `set -x`: it would print the API key into the serial log.)
+set -eo pipefail
+export HOME=/root
+
+apt-get update
+apt-get install -y docker.io
+systemctl enable --now docker
+
+gcloud auth configure-docker ${region}-docker.pkg.dev --quiet
+LLM_API_KEY="$(gcloud secrets versions access latest --secret=${secret_id} --project=${project_id})"
+
+docker pull ${image}
+docker rm -f app 2>/dev/null || true
+docker run -d --name app --restart unless-stopped -p 8080:8080 \
+  -e LLM_API_KEY="$LLM_API_KEY" -e LLM_MODEL=${llm_model} ${image}
