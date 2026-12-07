@@ -2,6 +2,7 @@ from app.config import Settings
 from app.embeddings import HashingEmbedder
 from app.qa import NO_CONTEXT, answer_question
 from app.rag import VectorStore, chunk_text, load_chunks, load_sources
+import pytest
 
 S = Settings()
 
@@ -49,3 +50,18 @@ def test_llm_receives_context_and_question(fake_llm):
     system, user = fake_llm.calls[0]
     assert "[1]" in user and "dollar cost averaging" in user.lower()
     assert "Never recommend specific securities" in system
+
+
+def test_faiss_and_numpy_retrieval_agree(monkeypatch):
+    from app import rag
+
+    indexed = make_store()
+    assert indexed.index is not None
+    monkeypatch.setattr(rag, "faiss", None)
+    fallback = make_store()
+    assert fallback.index is None
+    question = "What is dollar cost averaging?"
+    expected = indexed.search(question)
+    actual = fallback.search(question)
+    assert [c.id for c, _ in actual] == [c.id for c, _ in expected]
+    assert [s for _, s in actual] == pytest.approx([s for _, s in expected], abs=1e-6)

@@ -8,6 +8,11 @@ from pathlib import Path
 
 import numpy as np
 
+try:
+    import faiss
+except ImportError:
+    faiss = None  # Keep the NumPy retrieval fallback usable without FAISS.
+
 from .embeddings import Embedder
 
 @dataclass(frozen=True)

@@ -32,6 +32,9 @@ class LLMClient:
         if r.status_code >= 400:
             raise LLMError(f"LLM returned HTTP {r.status_code}")  # never echo the body: may contain key hints
         try:
-            return r.json()["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, ValueError) as exc:
+            content = r.json()["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise LLMError("Unexpected LLM response shape") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise LLMError("LLM response did not contain usable text")
+        return content.strip()
